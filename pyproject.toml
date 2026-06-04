@@ -1,0 +1,51 @@
+[project]
+name = "zokomart-hub"
+version = "0.1.0"
+description = "Integration hub connecting Odoo 19, WooCommerce, and the supplier procurement system for ZokoMart (Ghana)."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "ZokoMart" }]
+dependencies = [
+    "httpx>=0.27",            # HTTP client (Odoo JSON-RPC, supplier scraping, fallbacks)
+    "beautifulsoup4>=4.12",   # HTML parsing for the supplier scraper
+    "lxml>=5.2",              # fast parser backend for BeautifulSoup
+    "woocommerce>=3.0",       # official WooCommerce REST client
+    "pydantic>=2.7",          # internal data models / validation
+    "pydantic-settings>=2.3", # typed config loaded from .env
+    "pyyaml>=6.0",            # non-secret config (settings.yaml)
+    "apscheduler>=3.10",      # in-process scheduling of sync flows
+    "loguru>=0.7",            # structured logging
+    "typer>=0.12",           # CLI for manual/one-off syncs
+]
+
+[project.optional-dependencies]
+# Install with: uv sync --extra browser
+# Only needed if the supplier page turns out to be a JS SPA that httpx cannot read.
+browser = ["playwright>=1.44"]
+
+[project.scripts]
+zokomart = "zokomart_hub.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zokomart_hub"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

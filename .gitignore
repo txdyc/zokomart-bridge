@@ -1,0 +1,37 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+config/settings.yaml
+
+# Local runtime data (keep the dirs, ignore their contents)
+data/*
+logs/*
+!data/.gitkeep
+!logs/.gitkeep
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.uv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Playwright (optional browser scraping)
+ms-playwright/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

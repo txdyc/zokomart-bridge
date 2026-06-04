@@ -1,0 +1,26 @@
+# Non-secret configuration. Copy to config/settings.yaml (gitignored) and adjust.
+# Secrets (credentials, API keys) belong in .env, NOT here.
+
+# Sync scheduling (cron-style or interval, consumed by scheduler.py / APScheduler)
+schedules:
+  supplier_to_odoo:
+    enabled: true
+    # How often to scrape the supplier and sync into Odoo.
+    every_minutes: 60
+  odoo_to_woo:
+    enabled: false   # Flow 3 — enable once built.
+    every_minutes: 30
+
+# Behaviour knobs
+sync:
+  batch_size: 100          # products per batch when writing to Odoo / Woo
+  dry_run: false           # if true, compute changes but do not write
+  request_delay_seconds: 1 # politeness delay between supplier requests
+
+# Field mappings (supplier field -> internal model field).
+# Fill in once the supplier page structure is known.
+supplier_field_map:
+  sku: ""
+  name: ""
+  price: ""
+  stock: ""
