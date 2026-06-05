@@ -45,3 +45,17 @@ def test_orm_tables_exist():
     cols = {c.name for c in JumiaPriceSnapshotRow.__table__.columns}
     assert {"product_id", "scraped_date", "price", "rating"} <= cols
     assert "jumia_products" in Base.metadata.tables
+
+
+def test_make_engine_and_session_with_sqlite(tmp_path):
+    from zokomart_hub.storage.database import init_db, session_scope
+    from zokomart_hub.storage.tables import JumiaProductRow
+
+    url = f"sqlite+pysqlite:///{tmp_path / 'test.db'}"
+    init_db(url)  # should create tables without error
+    with session_scope(url) as s:
+        s.add(JumiaProductRow(sku="X1", name="n", url="u"))
+    with session_scope(url) as s:
+        rows = s.query(JumiaProductRow).all()
+        assert len(rows) == 1
+        assert rows[0].sku == "X1"
