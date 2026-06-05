@@ -16,6 +16,8 @@ dependencies = [
     "apscheduler>=3.10",      # in-process scheduling of sync flows
     "loguru>=0.7",            # structured logging
     "typer>=0.12",           # CLI for manual/one-off syncs
+    "sqlalchemy>=2.0",        # ORM for the local PostgreSQL price-monitoring DB
+    "psycopg[binary]>=3.1",   # PostgreSQL driver (psycopg3)
 ]
 
 [project.optional-dependencies]
