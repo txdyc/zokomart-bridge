@@ -83,3 +83,22 @@ def test_cli_sync_jumia_dry_run(monkeypatch):
     assert result.exit_code == 0
     assert called["dry_run"] is True
     assert "5 ok" in result.stdout
+
+
+def test_build_scheduler_registers_enabled_jumia_job():
+    from zokomart_hub.scheduler import build_scheduler
+
+    file_config = {
+        "schedules": {"jumia_to_db": {"enabled": True, "cron": "0 3 * * *"}}
+    }
+    sched = build_scheduler(file_config)
+    job_ids = {j.id for j in sched.get_jobs()}
+    assert "jumia_to_db" in job_ids
+
+
+def test_build_scheduler_skips_disabled_job():
+    from zokomart_hub.scheduler import build_scheduler
+
+    file_config = {"schedules": {"jumia_to_db": {"enabled": False, "cron": "0 3 * * *"}}}
+    sched = build_scheduler(file_config)
+    assert {j.id for j in sched.get_jobs()} == set()
