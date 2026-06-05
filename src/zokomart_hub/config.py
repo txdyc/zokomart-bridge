@@ -49,6 +49,13 @@ class Settings(BaseSettings):
     supplier_username: str = ""
     supplier_password: str = ""
 
+    # Local price-monitoring database (PostgreSQL)
+    database_url: str = ""  # e.g. postgresql+psycopg://user:pass@localhost:5432/zokomart_monitor
+
+    # Jumia (competitor price monitoring)
+    jumia_base_url: str = "https://www.jumia.com.gh"
+    jumia_search_query: str = "morgan"
+
     # App
     log_level: str = "INFO"
 

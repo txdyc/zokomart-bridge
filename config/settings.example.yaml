@@ -10,6 +10,10 @@ schedules:
   odoo_to_woo:
     enabled: false   # Flow 3 — enable once built.
     every_minutes: 30
+  jumia_to_db:
+    enabled: true
+    # Daily competitor price scrape. Cron in server local time.
+    cron: "0 3 * * *"
 
 # Behaviour knobs
 sync:
@@ -24,3 +28,9 @@ supplier_field_map:
   name: ""
   price: ""
   stock: ""
+
+# Jumia competitor price-monitoring scraper
+jumia:
+  max_pages: 0               # 0 = follow all pages; N = cap at N pages
+  request_delay_seconds: 1.5 # politeness delay between Jumia requests
+  user_agent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
