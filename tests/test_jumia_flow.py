@@ -62,3 +62,24 @@ def test_flow_dry_run_writes_nothing():
     result = run_jumia_to_db(connector=conn, repo=repo, dry_run=True)
     assert result == {"ok": 2, "failed": 0}
     assert repo.saved == []
+
+
+def test_cli_sync_jumia_dry_run(monkeypatch):
+    from typer.testing import CliRunner
+
+    from zokomart_hub import cli
+
+    called = {}
+
+    def fake_run_from_config(settings, *, dry_run):
+        called["dry_run"] = dry_run
+        return {"ok": 5, "failed": 0}
+
+    monkeypatch.setattr(
+        "zokomart_hub.sync.jumia_to_db.run_from_config", fake_run_from_config
+    )
+
+    result = CliRunner().invoke(cli.app, ["sync-jumia", "--dry-run"])
+    assert result.exit_code == 0
+    assert called["dry_run"] is True
+    assert "5 ok" in result.stdout

@@ -44,5 +44,25 @@ def sync_woo(dry_run: bool = typer.Option(False, help="Compute but do not write.
     raise typer.Exit(code=typer.echo("Flow 3 is not implemented yet.") or 1)
 
 
+@app.command()
+def init_db() -> None:
+    """Create the local price-monitoring database tables."""
+    from zokomart_hub.storage.database import init_db as _init
+
+    s = get_settings()
+    _init(s.database_url)
+    typer.echo("Database tables created.")
+
+
+@app.command()
+def sync_jumia(dry_run: bool = typer.Option(False, help="Scrape but do not write.")) -> None:
+    """Run the Jumia competitor price scrape once and store snapshots."""
+    from zokomart_hub.sync.jumia_to_db import run_from_config
+
+    s = get_settings()
+    result = run_from_config(s, dry_run=dry_run)
+    typer.echo(f"Jumia sync: {result['ok']} ok, {result['failed']} failed")
+
+
 if __name__ == "__main__":
     app()
