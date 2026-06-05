@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 
 from zokomart_hub.models import JumiaProduct
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def test_jumia_product_minimal_construction():
@@ -59,3 +62,33 @@ def test_make_engine_and_session_with_sqlite(tmp_path):
         rows = s.query(JumiaProductRow).all()
         assert len(rows) == 1
         assert rows[0].sku == "X1"
+
+
+def test_parse_detail_extracts_all_fields():
+    from zokomart_hub.connectors.jumia import parse_detail
+
+    html = (FIXTURES / "jumia_detail.html").read_text(encoding="utf-8")
+    url = "https://www.jumia.com.gh/morgan-blender-MO987.html"
+    p = parse_detail(html, url)
+
+    assert p.sku == "MO987"
+    assert p.name == "Morgan 1.5L Blender MG-BL150"
+    assert p.url == url
+    assert p.image_url == "https://gh.jumia.is/unsafe/fit-in/500x500/morgan-blender.jpg"
+    assert p.price == Decimal("450.00")
+    assert p.old_price == Decimal("600.00")
+    assert p.currency == "GHS"
+    assert p.stock_status == "in stock"
+    assert p.rating == 4.3
+    assert p.rating_count == 27
+
+
+def test_parse_detail_falls_back_to_url_sku_without_jsonld():
+    from zokomart_hub.connectors.jumia import parse_detail
+
+    html = '<html><body><span class="-b -fs24">GH₵ 99</span></body></html>'
+    p = parse_detail(html, "https://www.jumia.com.gh/thing-MO555.html")
+    assert p.sku == "MO555"
+    assert p.price == Decimal("99")
+    assert p.old_price is None
+    assert p.rating is None
