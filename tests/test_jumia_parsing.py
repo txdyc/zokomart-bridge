@@ -30,3 +30,18 @@ def test_settings_have_jumia_defaults():
     assert s.jumia_base_url == "https://www.jumia.com.gh"
     assert s.jumia_search_query == "morgan"
     assert s.database_url == ""
+
+
+def test_orm_tables_exist():
+    from zokomart_hub.storage.tables import (
+        Base,
+        JumiaPriceSnapshotRow,
+        JumiaProductRow,
+    )
+
+    assert JumiaProductRow.__tablename__ == "jumia_products"
+    assert JumiaPriceSnapshotRow.__tablename__ == "jumia_price_snapshots"
+    # snapshot has the (product_id, scraped_date) uniqueness for idempotency
+    cols = {c.name for c in JumiaPriceSnapshotRow.__table__.columns}
+    assert {"product_id", "scraped_date", "price", "rating"} <= cols
+    assert "jumia_products" in Base.metadata.tables
