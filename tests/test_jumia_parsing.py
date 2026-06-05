@@ -92,3 +92,25 @@ def test_parse_detail_falls_back_to_url_sku_without_jsonld():
     assert p.price == Decimal("99")
     assert p.old_price is None
     assert p.rating is None
+
+
+def test_parse_listing_extracts_refs_and_next_page():
+    from zokomart_hub.connectors.jumia import parse_listing
+
+    html = (FIXTURES / "jumia_listing.html").read_text(encoding="utf-8")
+    refs, has_next = parse_listing(html, base_url="https://www.jumia.com.gh")
+
+    assert has_next is True
+    assert [r.sku for r in refs] == ["MO987", "MO654"]
+    assert refs[0].url == "https://www.jumia.com.gh/morgan-blender-MO987.html"
+    # query string stripped from the URL
+    assert refs[1].url == "https://www.jumia.com.gh/morgan-kettle-MO654.html"
+
+
+def test_parse_listing_no_next_page():
+    from zokomart_hub.connectors.jumia import parse_listing
+
+    html = '<html><body><article class="prd"><a class="core" href="/x-MO1.html"></a></article></body></html>'
+    refs, has_next = parse_listing(html, base_url="https://www.jumia.com.gh")
+    assert has_next is False
+    assert refs[0].sku == "MO1"

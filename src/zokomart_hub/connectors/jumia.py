@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -147,3 +148,28 @@ def parse_detail(html: str, url: str) -> JumiaProduct:
         rating_count=rating_count,
         scraped_at=datetime.now(),
     )
+
+
+def _strip_query(url: str) -> str:
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+def parse_listing(html: str, base_url: str) -> tuple[list[ListingRef], bool]:
+    """Parse a search-results page into product refs and a has-next-page flag."""
+    soup = BeautifulSoup(html, "lxml")
+    refs: list[ListingRef] = []
+    seen: set[str] = set()
+    for a in soup.select("article.prd a.core[href]"):
+        href = a.get("href")
+        if not href:
+            continue
+        url = _strip_query(urljoin(base_url, href))
+        sku = a.get("data-id") or _sku_from_url(url)
+        if sku in seen:
+            continue
+        seen.add(sku)
+        refs.append(ListingRef(sku=sku, url=url))
+
+    has_next = soup.select_one('a[aria-label="Next Page"][href]') is not None
+    return refs, has_next
