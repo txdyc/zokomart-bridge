@@ -7,6 +7,7 @@ external data. Keep them minimal; extend as real fields are discovered.
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel
@@ -44,3 +45,20 @@ class WooProduct(BaseModel):
     regular_price: Decimal
     stock_quantity: int | None = None
     status: str = "publish"
+
+
+class JumiaProduct(BaseModel):
+    """A product scraped from Jumia Ghana (competitor price monitoring)."""
+
+    sku: str                          # Jumia product id/SKU — upsert key
+    name: str
+    url: str
+    image_url: str | None = None      # first detail-page image (URL only)
+    price: Decimal                    # current selling price
+    old_price: Decimal | None = None  # strikethrough / was-price
+    currency: str = "GHS"
+    stock_status: str | None = None   # e.g. "in stock", "few units left"
+    stock_quantity: int | None = None # parsed integer when shown
+    rating: float | None = None       # star value, e.g. 4.3
+    rating_count: int | None = None   # number of reviews
+    scraped_at: datetime
