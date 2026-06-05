@@ -146,3 +146,26 @@ def test_connector_fetch_all_crawls_pages_and_details():
     # page 1 has 2 cards, page 2 has 1 card → 3 products
     assert len(products) == 3
     assert all(p.sku == "MO987" for p in products)  # detail JSON-LD sku wins
+
+
+def test_parse_detail_handles_graph_and_list_type():
+    from zokomart_hub.connectors.jumia import parse_detail
+
+    html = """<html><head>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"BreadcrumbList"},
+      {"@type":["Product"],"name":"Morgan Fan","sku":"MO321",
+       "image":"https://gh.jumia.is/fan.jpg",
+       "offers":{"@type":"Offer","price":"120.00","priceCurrency":"GHS",
+        "availability":"https://schema.org/InStock"},
+       "aggregateRating":{"@type":"AggregateRating","ratingValue":"4.0","reviewCount":"3"}}
+    ]}
+    </script></head><body></body></html>"""
+    p = parse_detail(html, "https://www.jumia.com.gh/morgan-fan-MO321.html")
+    assert p.sku == "MO321"
+    assert p.name == "Morgan Fan"
+    assert p.price == Decimal("120.00")
+    assert p.stock_status == "in stock"
+    assert p.rating == 4.0
+    assert p.rating_count == 3

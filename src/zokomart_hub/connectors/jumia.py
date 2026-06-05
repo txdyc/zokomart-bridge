@@ -62,6 +62,24 @@ def _sku_from_url(url: str) -> str:
     return m.group(1) if m else url
 
 
+def _is_product_node(item: dict) -> bool:
+    node_type = item.get("@type")
+    return node_type == "Product" or (
+        isinstance(node_type, list) and "Product" in node_type
+    )
+
+
+def _iter_ld_nodes(data: object) -> Iterator[dict]:
+    items = data if isinstance(data, list) else [data]
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        if "@graph" in item:
+            yield from _iter_ld_nodes(item["@graph"])
+        else:
+            yield item
+
+
 def _extract_jsonld_product(soup: BeautifulSoup) -> dict | None:
     for tag in soup.find_all("script", attrs={"type": "application/ld+json"}):
         if not tag.string:
@@ -70,10 +88,9 @@ def _extract_jsonld_product(soup: BeautifulSoup) -> dict | None:
             data = json.loads(tag.string)
         except (ValueError, TypeError):
             continue
-        candidates = data if isinstance(data, list) else [data]
-        for item in candidates:
-            if isinstance(item, dict) and item.get("@type") == "Product":
-                return item
+        for node in _iter_ld_nodes(data):
+            if _is_product_node(node):
+                return node
     return None
 
 
@@ -241,3 +258,9 @@ class JumiaConnector:
 
     def close(self) -> None:
         self._client.close()
+
+    def __enter__(self) -> JumiaConnector:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
