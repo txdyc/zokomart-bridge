@@ -51,7 +51,7 @@ def run_from_config(settings: Settings, *, dry_run: bool = False) -> dict[str, i
         request_delay=float(knobs.get("request_delay_seconds", 1.5)),
         user_agent=knobs.get("user_agent") or "Mozilla/5.0 (compatible; ZokoMartHub/1.0)",
     )
-    try:
+    with connector:  # closes the httpx client on every exit path
         if dry_run:
 
             class _NullRepo:
@@ -62,5 +62,3 @@ def run_from_config(settings: Settings, *, dry_run: bool = False) -> dict[str, i
         with session_scope(settings.database_url) as session:
             repo = JumiaRepository(session)
             return run_jumia_to_db(connector, repo, dry_run=False)
-    finally:
-        connector.close()

@@ -16,7 +16,7 @@ import re
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
@@ -164,7 +164,7 @@ def parse_detail(html: str, url: str) -> JumiaProduct:
         stock_quantity=stock_quantity,
         rating=rating,
         rating_count=rating_count,
-        scraped_at=datetime.now(),
+        scraped_at=datetime.now(tz=UTC),
     )
 
 

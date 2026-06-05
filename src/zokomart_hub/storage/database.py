@@ -18,7 +18,12 @@ from zokomart_hub.storage.tables import Base
 
 @lru_cache
 def get_engine(url: str) -> Engine:
-    """Return a cached SQLAlchemy engine for ``url``."""
+    """Return a cached SQLAlchemy engine for ``url``.
+
+    Intentionally cached for the process lifetime: the scheduler is a long-running
+    service that reuses one pooled engine per URL across daily runs. There is no
+    ``dispose()`` by design.
+    """
     if not url:
         raise ValueError("database_url is empty; set DATABASE_URL in .env")
     return create_engine(url, future=True)

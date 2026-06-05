@@ -32,7 +32,8 @@ class JumiaProductRow(Base):
     name: Mapped[str] = mapped_column(String)
     url: Mapped[str] = mapped_column(String)
     first_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    last_seen_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+    # Refreshed explicitly by the repository (single source = DB clock); see jumia_repository.
+    last_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     snapshots: Mapped[list[JumiaPriceSnapshotRow]] = relationship(back_populates="product")
 

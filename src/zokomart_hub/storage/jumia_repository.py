@@ -7,9 +7,9 @@ day's row instead of duplicating it.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from zokomart_hub.models import JumiaProduct
@@ -17,7 +17,7 @@ from zokomart_hub.storage.tables import JumiaPriceSnapshotRow, JumiaProductRow
 
 
 class JumiaRepository:
-    """Writes :class:`JumiaProduct` rows into PostgreSQL."""
+    """Writes :class:`JumiaProduct` rows into the price-monitoring database."""
 
     def __init__(self, session: Session) -> None:
         self._s = session
@@ -32,7 +32,7 @@ class JumiaRepository:
         else:
             row.name = product.name
             row.url = product.url
-            row.last_seen_at = datetime.now()
+            row.last_seen_at = func.now()  # DB clock; refreshes every time we re-see it
 
         snap = self._s.scalar(
             select(JumiaPriceSnapshotRow).where(
