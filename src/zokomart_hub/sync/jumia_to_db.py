@@ -49,11 +49,11 @@ def run_from_config(settings: Settings, *, dry_run: bool = False) -> dict[str, i
         search_query=settings.jumia_search_query,
         max_pages=int(knobs.get("max_pages", 0)),
         request_delay=float(knobs.get("request_delay_seconds", 1.5)),
-        user_agent=knobs.get("user_agent")
-        or "Mozilla/5.0 (compatible; ZokoMartHub/1.0)",
+        user_agent=knobs.get("user_agent") or "Mozilla/5.0 (compatible; ZokoMartHub/1.0)",
     )
     try:
         if dry_run:
+
             class _NullRepo:
                 def upsert_product_and_snapshot(self, product, day):  # noqa: D401
                     pass

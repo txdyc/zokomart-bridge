@@ -64,9 +64,7 @@ def _sku_from_url(url: str) -> str:
 
 def _is_product_node(item: dict) -> bool:
     node_type = item.get("@type")
-    return node_type == "Product" or (
-        isinstance(node_type, list) and "Product" in node_type
-    )
+    return node_type == "Product" or (isinstance(node_type, list) and "Product" in node_type)
 
 
 def _iter_ld_nodes(data: object) -> Iterator[dict]:

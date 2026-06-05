@@ -110,7 +110,10 @@ def test_parse_listing_extracts_refs_and_next_page():
 def test_parse_listing_no_next_page():
     from zokomart_hub.connectors.jumia import parse_listing
 
-    html = '<html><body><article class="prd"><a class="core" href="/x-MO1.html"></a></article></body></html>'
+    html = (
+        '<html><body><article class="prd">'
+        '<a class="core" href="/x-MO1.html"></a></article></body></html>'
+    )
     refs, has_next = parse_listing(html, base_url="https://www.jumia.com.gh")
     assert has_next is False
     assert refs[0].sku == "MO1"

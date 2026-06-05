@@ -22,17 +22,11 @@ class JumiaRepository:
     def __init__(self, session: Session) -> None:
         self._s = session
 
-    def upsert_product_and_snapshot(
-        self, product: JumiaProduct, day: date
-    ) -> None:
+    def upsert_product_and_snapshot(self, product: JumiaProduct, day: date) -> None:
         """Upsert the product master row and insert/update today's snapshot."""
-        row = self._s.scalar(
-            select(JumiaProductRow).where(JumiaProductRow.sku == product.sku)
-        )
+        row = self._s.scalar(select(JumiaProductRow).where(JumiaProductRow.sku == product.sku))
         if row is None:
-            row = JumiaProductRow(
-                sku=product.sku, name=product.name, url=product.url
-            )
+            row = JumiaProductRow(sku=product.sku, name=product.name, url=product.url)
             self._s.add(row)
             self._s.flush()  # assign row.id
         else:

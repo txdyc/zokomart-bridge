@@ -75,9 +75,7 @@ def test_cli_sync_jumia_dry_run(monkeypatch):
         called["dry_run"] = dry_run
         return {"ok": 5, "failed": 0}
 
-    monkeypatch.setattr(
-        "zokomart_hub.sync.jumia_to_db.run_from_config", fake_run_from_config
-    )
+    monkeypatch.setattr("zokomart_hub.sync.jumia_to_db.run_from_config", fake_run_from_config)
 
     result = CliRunner().invoke(cli.app, ["sync-jumia", "--dry-run"])
     assert result.exit_code == 0
@@ -88,9 +86,7 @@ def test_cli_sync_jumia_dry_run(monkeypatch):
 def test_build_scheduler_registers_enabled_jumia_job():
     from zokomart_hub.scheduler import build_scheduler
 
-    file_config = {
-        "schedules": {"jumia_to_db": {"enabled": True, "cron": "0 3 * * *"}}
-    }
+    file_config = {"schedules": {"jumia_to_db": {"enabled": True, "cron": "0 3 * * *"}}}
     sched = build_scheduler(file_config)
     job_ids = {j.id for j in sched.get_jobs()}
     assert "jumia_to_db" in job_ids
