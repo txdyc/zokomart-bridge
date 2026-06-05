@@ -13,11 +13,14 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urljoin, urlsplit, urlunsplit
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
+import httpx
 from bs4 import BeautifulSoup
 
 from zokomart_hub.models import JumiaProduct
@@ -173,3 +176,68 @@ def parse_listing(html: str, base_url: str) -> tuple[list[ListingRef], bool]:
 
     has_next = soup.select_one('a[aria-label="Next Page"][href]') is not None
     return refs, has_next
+
+
+_DEFAULT_UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+)
+
+
+class JumiaConnector:
+    """Crawls the Jumia search results and product detail pages."""
+
+    def __init__(
+        self,
+        base_url: str,
+        search_query: str,
+        *,
+        max_pages: int = 0,
+        request_delay: float = 1.5,
+        user_agent: str = _DEFAULT_UA,
+        fetcher: Callable[[str], str] | None = None,
+    ) -> None:
+        self._base_url = base_url.rstrip("/")
+        self._query = search_query
+        self._max_pages = max_pages
+        self._delay = request_delay
+        self._client = httpx.Client(
+            headers={"User-Agent": user_agent},
+            timeout=30.0,
+            follow_redirects=True,
+        )
+        self._fetch = fetcher or self._http_get
+
+    def _http_get(self, url: str) -> str:
+        resp = self._client.get(url)
+        resp.raise_for_status()
+        return resp.text
+
+    def iter_listing_refs(self) -> Iterator[ListingRef]:
+        """Yield product refs across all (or up to ``max_pages``) search pages."""
+        page = 1
+        while True:
+            url = f"{self._base_url}/catalog/?q={self._query}&page={page}"
+            html = self._fetch(url)
+            refs, has_next = parse_listing(html, self._base_url)
+            yield from refs
+            page += 1
+            if not has_next or (self._max_pages and page > self._max_pages):
+                break
+            if self._delay:
+                time.sleep(self._delay)
+
+    def fetch_all(self) -> Iterator[JumiaProduct]:
+        """Yield a fully-parsed product for every ref found in the listings.
+
+        Per-product fetch/parse errors propagate to the caller (the flow), which
+        logs and skips them — one bad product never aborts the crawl.
+        """
+        for ref in self.iter_listing_refs():
+            if self._delay:
+                time.sleep(self._delay)
+            html = self._fetch(ref.url)
+            yield parse_detail(html, ref.url)
+
+    def close(self) -> None:
+        self._client.close()

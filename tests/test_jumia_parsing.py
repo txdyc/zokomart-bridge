@@ -114,3 +114,35 @@ def test_parse_listing_no_next_page():
     refs, has_next = parse_listing(html, base_url="https://www.jumia.com.gh")
     assert has_next is False
     assert refs[0].sku == "MO1"
+
+
+def test_connector_fetch_all_crawls_pages_and_details():
+    from zokomart_hub.connectors.jumia import JumiaConnector
+
+    listing = (FIXTURES / "jumia_listing.html").read_text(encoding="utf-8")
+    listing_p2 = (
+        '<html><body><article class="prd"><a class="core" href="/x-MO111.html">'
+        "</a></article></body></html>"
+    )
+    detail = (FIXTURES / "jumia_detail.html").read_text(encoding="utf-8")
+
+    pages = {
+        "https://www.jumia.com.gh/catalog/?q=morgan&page=1": listing,
+        "https://www.jumia.com.gh/catalog/?q=morgan&page=2": listing_p2,
+    }
+
+    def fake_fetch(url: str) -> str:
+        if "catalog" in url:
+            return pages[url]
+        return detail  # every product detail returns the same fixture
+
+    c = JumiaConnector(
+        base_url="https://www.jumia.com.gh",
+        search_query="morgan",
+        request_delay=0,
+        fetcher=fake_fetch,
+    )
+    products = list(c.fetch_all())
+    # page 1 has 2 cards, page 2 has 1 card → 3 products
+    assert len(products) == 3
+    assert all(p.sku == "MO987" for p in products)  # detail JSON-LD sku wins
